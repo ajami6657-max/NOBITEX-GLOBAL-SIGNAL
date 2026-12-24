@@ -1,0 +1,35 @@
+name: Project Guardrails
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scope-and-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify required project documents
+        run: |
+          test -s README.md
+          test -s AGENTS.md
+          test -s docs/API.md
+          test -s docs/DECISIONS.md
+
+      - name: Enforce Global-only scope and public-data boundary
+        run: |
+          grep -q "Global" README.md
+          grep -q "No guessed endpoints" docs/DECISIONS.md
+          grep -q "GLOBAL_FEED_UNVERIFIED" docs/API.md
+          if grep -RniE 'place.?order|submit.?order|private.?api.?key|wallet.?withdraw' backend mobile 2>/dev/null; then
+            echo "Unexpected private/trading implementation found."
+            exit 1
+          fi
