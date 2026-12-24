@@ -1,49 +1,48 @@
 # Market API Contracts
 
-Version: 0.2.0 (verification stage)
+Version: 0.3.0
 
 ## Supported scopes
 
-The application covers two separate market scopes:
-- `domestic`: ordinary Nobitex crypto markets, such as officially supported IRT and USDT spot pairs.
+- `domestic`: ordinary Nobitex spot markets, including officially listed IRT and USDT pairs.
 - `global`: instruments listed in the Nobitex Global trading section.
 
-They must have separate providers, symbol catalogs, caches, freshness status and signal metadata. A verified feed in one scope may operate even while the other scope remains unverified.
+Each scope has independent providers, symbol catalogs, caches, freshness checks and signal metadata.
 
-## Domestic market — official documentation
+## Domestic market — verified public REST contracts
 
-- Official API documentation: https://apidocs.nobitex.ir/
-- Official documentation repository: https://github.com/nobitex/docs-api
-- Public WebSocket documentation: https://github.com/nobitex/docs-api/blob/master/source/includes/_websocket.md
-- Market-data documentation: https://github.com/nobitex/docs-api/blob/master/source/includes/_market_data.md
+Official sources:
+- https://apidocs.nobitex.ir/
+- https://github.com/nobitex/docs-api/blob/master/source/includes/_market_data.md
+- https://github.com/nobitex/docs-api/blob/master/source/includes/_websocket.md
 
-The documented domestic endpoints/channels may be implemented only according to the current official schemas, rate limits and symbol rules. Confirm endpoint methods, response fields, timestamps, precision and pagination before enabling the provider.
+Implemented read-only endpoints:
+- `GET https://apiv2.nobitex.ir/market/stats` — public market statistics. Official documented limit: 20 requests/minute.
+- `GET https://apiv2.nobitex.ir/v3/orderbook/all` — public order books for all listed markets. Official documented limit for the per-symbol endpoint is 300 requests/minute; the docs recommend a shared order-book cache and avoiding sub-second polling.
+- Order-book `lastUpdate` is a Unix timestamp in milliseconds; prices and quantities are retained as strings.
+
+The domestic adapter cross-checks the stats market keys against order-book symbols and validates the documented response shape. A feed may be marked verified while signals remain disabled until a separately tested signal engine exists. A stale book is explicitly marked stale.
+
+The documented WebSocket patterns include `public:orderbook-{SYMBOL}`, `public:candle-{SYMBOL}-{resolution}` and `public:trades-{SYMBOL}`. They are domestic-market documentation and must not be assumed to apply to Global.
 
 ## Global market — separate verification required
 
-- The official documentation repository is the starting point: https://github.com/nobitex/docs-api
+- Official API documentation repository: https://github.com/nobitex/docs-api
 - The documented public WebSocket server is `wss://ws.nobitex.ir/connection/websocket`.
-- Documented domestic channels such as `public:orderbook-BTCIRT` are not evidence of a Global channel.
-- Legacy `POST /market/global-stats` is described as aggregated Binance/Kraken reference data. It is not verified as the Global trading product feed.
+- Domestic channels are not evidence of a Global channel.
+- Legacy `POST /market/global-stats` is aggregated Binance/Kraken reference data, not a verified Global trading product feed.
 - The legacy `global` field in market stats is deprecated.
 
-Still to verify for Global:
-- Global product's public REST base path.
-- Global instrument/market discovery endpoint.
-- Global order-book, trades, ticker and candle endpoints.
-- Global public WebSocket channels and subscription payloads.
-- Supported instrument types, quote currencies, order types, trading sessions, fees and leverage.
+Still to verify for Global: REST base path, instrument discovery, ticker/order-book/trades/candles schemas, WebSocket channels, supported instrument types, quote currencies and trading semantics.
 
-## Acceptance gates
+## Signal enablement gates
 
-For **each scope independently**:
-1. Find first-party documentation or a publicly accessible official client contract.
-2. Verify market discovery and at least one instrument's ticker and order-book response.
-3. Verify timestamps, units, precision, pagination and rate limits.
-4. Verify supported instrument types and trading semantics; do not infer.
-5. Add sanitized response fixtures and parser tests.
-6. Enable only the signal modes supported by that scope.
+For each scope independently:
+1. Verify first-party data contracts.
+2. Validate at least one instrument's ticker and order book.
+3. Validate timestamps, units, precision and rate limits.
+4. Add sanitized fixtures and parser tests.
+5. Implement and test deterministic signal calculations.
+6. Enable only signal modes supported by that market.
 
-## Safety behavior
-
-Until a scope's required data fields are verified, its provider status remains `unverified` and that scope's scanner must not publish actionable signals. Use distinct diagnostic reasons, such as `DOMESTIC_FEED_UNVERIFIED` and `GLOBAL_FEED_UNVERIFIED`.
+No unverified or stale data may produce actionable signals.
