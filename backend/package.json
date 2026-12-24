@@ -1,8 +1,8 @@
 {
-  "name": "nobitex-global-signal-backend",
+  "name": "nobitex-market-signal-backend",
   "version": "0.1.0",
   "private": true,
-  "description": "Global-only market diagnostics and signal API",
+  "description": "Separate public-data diagnostics and signal API for Nobitex domestic and Global markets",
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
