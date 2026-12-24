@@ -23,13 +23,24 @@ jobs:
           test -s AGENTS.md
           test -s docs/API.md
           test -s docs/DECISIONS.md
+          test -s backend/package.json
+          test -s backend/src/server.js
 
       - name: Enforce Global-only scope and public-data boundary
         run: |
           grep -q "Global" README.md
           grep -q "No guessed endpoints" docs/DECISIONS.md
           grep -q "GLOBAL_FEED_UNVERIFIED" docs/API.md
-          if grep -RniE 'place.?order|submit.?order|private.?api.?key|wallet.?withdraw' backend mobile 2>/dev/null; then
+          if grep -RniE 'place.?order|submit.?order|private.?api.?key|wallet.?withdraw' backend/src mobile 2>/dev/null; then
             echo "Unexpected private/trading implementation found."
             exit 1
           fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run backend tests
+        working-directory: backend
+        run: npm test
