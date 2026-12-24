@@ -54,3 +54,36 @@ test("network failure produces a safe unavailable status", async () => {
   assert.equal(status.actionable, false);
   assert.equal(status.reason, "UPSTREAM_UNAVAILABLE");
 });
+
+
+test("fetches and normalizes documented UDF candles and marks only completed candles closed", async () => {
+  const nowMs = 1_700_000_000_000;
+  const provider = new DomesticMarketProvider({
+    now: () => nowMs,
+    fetchImpl: async url => {
+      assert.match(url, /market\/udf\/history\?/);
+      assert.match(url, /symbol=BTCIRT/);
+      assert.match(url, /resolution=15/);
+      return response({
+        s: "ok",
+        t: [1_699_998_000, 1_699_999_500],
+        o: [100, 101], h: [103, 104], l: [99, 100],
+        c: [102, 103], v: [5, 6]
+      });
+    }
+  });
+  const result = await provider.getCandles({ symbol: "BTCIRT", resolution: "15", to: 1_700_000_000, countback: 2 });
+  assert.equal(result.status, "ok");
+  assert.equal(result.candles.length, 2);
+  assert.equal(result.candles[0].open, "100");
+  assert.equal(result.candles[0].isClosed, true);
+  assert.equal(result.candles[1].isClosed, false);
+});
+
+test("rejects invalid candle requests before making a network call", async () => {
+  let called = false;
+  const provider = new DomesticMarketProvider({ fetchImpl: async () => { called = true; } });
+  const result = await provider.getCandles({ symbol: "../BTC", resolution: "15", to: 1_700_000_000 });
+  assert.equal(result.status, "invalid_request");
+  assert.equal(called, false);
+});
