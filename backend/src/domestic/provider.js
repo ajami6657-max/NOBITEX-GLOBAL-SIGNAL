@@ -57,7 +57,7 @@ export class DomesticMarketProvider {
 
       for (const [marketKey, stats] of Object.entries(statsPayload.stats)) {
         if (!isRecord(stats)) continue;
-        const symbol = marketKey.replace(/-/g, "").toUpperCase();
+        const symbol = marketKey.replace(/-/g, "").toUpperCase().replace(/RLS$/, "IRT");
         const book = booksPayload[symbol];
         if (!/^[A-Z0-9]+$/.test(symbol) || !validBook(book)) continue;
 
