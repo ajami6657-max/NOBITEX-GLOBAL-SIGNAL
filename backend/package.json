@@ -1,0 +1,14 @@
+{
+  "name": "nobitex-global-signal-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Global-only market diagnostics and signal API",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
