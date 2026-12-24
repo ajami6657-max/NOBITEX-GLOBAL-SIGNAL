@@ -50,3 +50,18 @@ No unverified or stale data may produce actionable signals.
 The Global provider status remains `GLOBAL_FEED_UNVERIFIED` until the first-party Global trading feed contract is independently validated.
 
 Domestic provider status reason after the REST contract is verified but before a signal engine is ready: `SIGNAL_ENGINE_NOT_READY`. The unconfigured domestic feed reason is `DOMESTIC_FEED_UNVERIFIED`.
+
+
+## Domestic candle history endpoint
+
+The domestic adapter uses the documented public endpoint:
+- `GET /market/udf/history?symbol=BTCIRT&resolution=15&to=<unix-seconds>&countback=250`
+- Supported documented resolutions: `1, 5, 15, 30, 60, 180, 240, 360, 720, D, 2D, 3D`.
+- Maximum documented response size: 500 candles.
+- The API returns OHLCV arrays; the adapter validates matching array lengths and converts numeric OHLCV values to strings before further calculations.
+- Candle `time` is Unix seconds. A candle is marked closed only when its start timestamp plus the selected interval is no later than the server clock.
+
+Internal backend route:
+- `GET /api/v1/domestic/candles?symbol=BTCIRT&resolution=15&to=<unix-seconds>&countback=250`
+- Optional `from` can replace countback as the range start.
+- This route reads public data only. It does not publish trading signals by itself.
