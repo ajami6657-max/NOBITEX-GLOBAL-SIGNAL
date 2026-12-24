@@ -48,3 +48,5 @@ For each scope independently:
 No unverified or stale data may produce actionable signals.
 
 The Global provider status remains `GLOBAL_FEED_UNVERIFIED` until the first-party Global trading feed contract is independently validated.
+
+Domestic provider status reason after the REST contract is verified but before a signal engine is ready: `SIGNAL_ENGINE_NOT_READY`. The unconfigured domestic feed reason is `DOMESTIC_FEED_UNVERIFIED`.
