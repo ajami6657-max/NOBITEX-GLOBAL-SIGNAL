@@ -46,3 +46,5 @@ For each scope independently:
 6. Enable only signal modes supported by that market.
 
 No unverified or stale data may produce actionable signals.
+
+The Global provider status remains `GLOBAL_FEED_UNVERIFIED` until the first-party Global trading feed contract is independently validated.
