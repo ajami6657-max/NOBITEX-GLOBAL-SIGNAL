@@ -49,6 +49,19 @@ const server = createServer(async (req, res) => {
     return sendJson(res, 200, await providers.domestic.getStatus());
   }
 
+
+  if (req.method === "GET" && url.pathname === "/api/v1/domestic/candles") {
+    const fromParam = url.searchParams.get("from");
+    const result = await providers.domestic.getCandles({
+      symbol: url.searchParams.get("symbol"),
+      resolution: url.searchParams.get("resolution"),
+      to: Number(url.searchParams.get("to")),
+      from: fromParam === null ? undefined : Number(fromParam),
+      countback: url.searchParams.has("countback") ? Number(url.searchParams.get("countback")) : 250
+    });
+    return sendJson(res, result.status === "invalid_request" ? 400 : 200, result);
+  }
+
   if (req.method === "GET" && url.pathname === "/api/v1/global/status") {
     return sendJson(res, 200, await providers.global.getStatus());
   }
