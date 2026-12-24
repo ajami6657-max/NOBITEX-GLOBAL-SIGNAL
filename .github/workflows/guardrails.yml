@@ -25,13 +25,15 @@ jobs:
           test -s docs/DECISIONS.md
           test -s backend/package.json
           test -s backend/src/server.js
+          test -s backend/src/domestic/provider.js
+          test -s backend/src/global/provider.js
 
       - name: Enforce dual-market and public-data boundaries
         run: |
-          grep -q "domestic" README.md
-          grep -q "Global" README.md
-          grep -q "DOMESTIC_FEED_UNVERIFIED" docs/API.md || grep -q "SIGNAL_ENGINE_NOT_READY" docs/API.md
-          grep -q "GLOBAL_FEED_UNVERIFIED" docs/API.md
+          grep -q "بازار عادی کریپتو" README.md
+          grep -q "Nobitex Global" README.md
+          grep -q "marketScope" backend/src/domestic/provider.js
+          grep -q "GLOBAL_FEED_UNVERIFIED" backend/src/global/provider.js
           if grep -RniE 'place.?order|submit.?order|private.?api.?key|wallet.?withdraw' backend/src mobile 2>/dev/null; then
             echo "Unexpected private/trading implementation found."
             exit 1
